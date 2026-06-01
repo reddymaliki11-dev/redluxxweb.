@@ -1,0 +1,872 @@
+<!DOCTYPE html>
+<html lang="id" class="dark">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Redlux ID | Premium E-Commerce</title>
+    
+    <!-- React & ReactDOM -->
+    <script crossorigin src="https://unpkg.com/react@18/umd/react.production.min.js"></script>
+    <script crossorigin src="https://unpkg.com/react-dom@18/umd/react-dom.production.min.js"></script>
+    
+    <!-- Babel -->
+    <script src="https://unpkg.com/@babel/standalone/babel.min.js"></script>
+    
+    <!-- Tailwind CSS -->
+    <script src="https://cdn.tailwindcss.com"></script>
+    <script>
+        tailwind.config = {
+            darkMode: 'class',
+            theme: {
+                extend: {
+                    colors: {
+                        neon: {
+                            blue: '#00f0ff',
+                            dark: '#0080ff',
+                            glow: 'rgba(0, 240, 255, 0.5)'
+                        },
+                        dark: {
+                            100: '#1e293b',
+                            200: '#0f172a',
+                            300: '#020617',
+                        }
+                    },
+                    boxShadow: {
+                        'neon': '0 0 10px rgba(0, 240, 255, 0.3), 0 0 20px rgba(0, 240, 255, 0.2)',
+                        'neon-strong': '0 0 15px rgba(0, 240, 255, 0.5), 0 0 30px rgba(0, 240, 255, 0.3)',
+                    }
+                }
+            }
+        }
+    </script>
+
+    <style>
+        /* Custom Styles for Scrollbar & Utilities */
+        body { background-color: #020617; color: #ffffff; }
+        ::-webkit-scrollbar { width: 8px; }
+        ::-webkit-scrollbar-track { background: #0f172a; }
+        ::-webkit-scrollbar-thumb { background: #334155; border-radius: 4px; }
+        ::-webkit-scrollbar-thumb:hover { background: #00f0ff; }
+        
+        .glass {
+            background: rgba(15, 23, 42, 0.6);
+            backdrop-filter: blur(12px);
+            -webkit-backdrop-filter: blur(12px);
+            border: 1px solid rgba(255, 255, 255, 0.08);
+        }
+        
+        .hide-scrollbar::-webkit-scrollbar { display: none; }
+        .hide-scrollbar { -ms-overflow-style: none; scrollbar-width: none; }
+        
+        .gradient-text {
+            background: linear-gradient(to right, #ffffff, #00f0ff);
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+        }
+    </style>
+</head>
+<body>
+    <div id="root"></div>
+
+    <script type="text/babel">
+        const { useState, useEffect, useMemo } = React;
+
+        // --- ICONS (SVG Components) ---
+        const IconSearch = () => <svg xmlns="http://www.w3.org/2000/svg" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round"><circle cx="11" cy="11" r="8"/><path d="m21 21-4.3-4.3"/></svg>;
+        const IconCart = () => <svg xmlns="http://www.w3.org/2000/svg" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round"><circle cx="8" cy="21" r="1"/><circle cx="19" cy="21" r="1"/><path d="M2.05 2.05h2l2.66 12.42a2 2 0 0 0 2 1.58h9.78a2 2 0 0 0 1.95-1.57l1.65-7.43H5.12"/></svg>;
+        const IconUser = () => <svg xmlns="http://www.w3.org/2000/svg" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round"><path d="M19 21v-2a4 4 0 0 0-4-4H9a4 4 0 0 0-4 4v2"/><circle cx="12" cy="7" r="4"/></svg>;
+        const IconHeart = () => <svg xmlns="http://www.w3.org/2000/svg" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round"><path d="M19 14c1.49-1.46 3-3.21 3-5.5A5.5 5.5 0 0 0 16.5 3c-1.76 0-3 .5-4.5 2-1.5-1.5-2.74-2-4.5-2A5.5 5.5 0 0 0 2 8.5c0 2.3 1.5 4.05 3 5.5l7 7Z"/></svg>;
+        const IconStar = ({ filled }) => <svg xmlns="http://www.w3.org/2000/svg" width="16" height="16" viewBox="0 0 24 24" fill={filled ? "#eab308" : "none"} stroke={filled ? "#eab308" : "currentColor"} strokeWidth="2"><polygon points="12 2 15.09 8.26 22 9.27 17 14.14 18.18 21.02 12 17.77 5.82 21.02 7 14.14 2 9.27 8.91 8.26 12 2"/></svg>;
+        const IconMenu = () => <svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2"><line x1="4" x2="20" y1="12" y2="12"/><line x1="4" x2="20" y1="6" y2="6"/><line x1="4" x2="20" y1="18" y2="18"/></svg>;
+        const IconX = () => <svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2"><path d="M18 6 6 18"/><path d="m6 6 12 12"/></svg>;
+        const IconTrash = () => <svg xmlns="http://www.w3.org/2000/svg" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2"><path d="M3 6h18"/><path d="M19 6v14c0 1-1 2-2 2H7c-1 0-2-1-2-2V6"/><path d="M8 6V4c0-1 1-2 2-2h4c1 0 2 1 2 2v2"/></svg>;
+
+        // --- MOCK DATA ---
+        const MOCK_CATEGORIES = [
+            { id: 1, name: 'Elektronik', icon: '💻' },
+            { id: 2, name: 'Smartphone', icon: '📱' },
+            { id: 3, name: 'Gaming', icon: '🎮' },
+            { id: 4, name: 'Fashion', icon: '👕' },
+            { id: 5, name: 'Otomotif', icon: '🚗' },
+            { id: 6, name: 'Kecantikan', icon: '💄' },
+        ];
+
+        const MOCK_PRODUCTS = [
+            { id: 101, name: 'ROG Zephyrus G14 Gaming Laptop', price: 25000000, originalPrice: 28000000, rating: 4.8, sold: 124, category: 'Gaming', image: 'https://images.unsplash.com/photo-1593640408182-31c70c8268f5?auto=format&fit=crop&w=600&q=80' },
+            { id: 102, name: 'iPhone 15 Pro Max 256GB', price: 21500000, originalPrice: 23000000, rating: 4.9, sold: 450, category: 'Smartphone', image: 'https://images.unsplash.com/photo-1695048133142-1a20484d2569?auto=format&fit=crop&w=600&q=80' },
+            { id: 103, name: 'Sony WH-1000XM5 Noise Cancelling', price: 5500000, originalPrice: 6000000, rating: 4.7, sold: 89, category: 'Elektronik', image: 'https://images.unsplash.com/photo-1618366712010-f4ae9c647dcb?auto=format&fit=crop&w=600&q=80' },
+            { id: 104, name: 'Mechanical Keyboard Keychron K2', price: 1500000, originalPrice: 1800000, rating: 4.6, sold: 320, category: 'Gaming', image: 'https://images.unsplash.com/photo-1595225476474-87563907a212?auto=format&fit=crop&w=600&q=80' },
+            { id: 105, name: 'Samsung Galaxy S24 Ultra', price: 20000000, originalPrice: 21999000, rating: 4.8, sold: 210, category: 'Smartphone', image: 'https://images.unsplash.com/photo-1610945265064-0e34e5519bbf?auto=format&fit=crop&w=600&q=80' },
+            { id: 106, name: 'Ergonomic Office Chair Premium', price: 3200000, originalPrice: 4000000, rating: 4.5, sold: 56, category: 'Rumah Tangga', image: 'https://images.unsplash.com/photo-1505843490538-5133c6c7d0e1?auto=format&fit=crop&w=600&q=80' },
+            { id: 107, name: 'Jacket Hoodie Urban Style', price: 350000, originalPrice: 500000, rating: 4.4, sold: 890, category: 'Fashion', image: 'https://images.unsplash.com/photo-1556821840-3a63f95609a7?auto=format&fit=crop&w=600&q=80' },
+            { id: 108, name: 'Skincare Serum Anti Aging', price: 250000, originalPrice: 300000, rating: 4.9, sold: 1200, category: 'Kecantikan', image: 'https://images.unsplash.com/photo-1620916566398-39f1143ab7be?auto=format&fit=crop&w=600&q=80' },
+        ];
+
+        const formatRupiah = (number) => {
+            return new Intl.NumberFormat('id-ID', { style: 'currency', currency: 'IDR', minimumFractionDigits: 0 }).format(number);
+        };
+
+        // --- COMPONENTS ---
+
+        const Navbar = ({ cartCount, setView, user, onLogout }) => {
+            const [isMobileMenuOpen, setIsMobileMenuOpen] = useState(false);
+
+            return (
+                <nav className="fixed w-full z-50 glass border-b border-gray-800 transition-all duration-300">
+                    <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+                        <div className="flex justify-between items-center h-16">
+                            {/* Logo */}
+                            <div className="flex-shrink-0 flex items-center cursor-pointer" onClick={() => setView('home')}>
+                                <span className="font-black text-2xl tracking-tighter gradient-text">REDLUX<span className="text-neon-blue">.ID</span></span>
+                            </div>
+
+                            {/* Search Bar (Desktop) */}
+                            <div className="hidden md:flex flex-1 max-w-2xl mx-8">
+                                <div className="relative w-full">
+                                    <input 
+                                        type="text" 
+                                        className="w-full bg-dark-200 border border-gray-700 text-white rounded-full py-2 px-6 pl-12 focus:outline-none focus:border-neon-blue focus:ring-1 focus:ring-neon-blue transition-all"
+                                        placeholder="Cari produk, merk, atau kategori..."
+                                    />
+                                    <div className="absolute left-4 top-2.5 text-gray-400"><IconSearch /></div>
+                                </div>
+                            </div>
+
+                            {/* Nav Icons */}
+                            <div className="hidden md:flex items-center space-x-6">
+                                <button className="text-gray-300 hover:text-neon-blue transition"><IconHeart /></button>
+                                <button className="text-gray-300 hover:text-neon-blue transition relative" onClick={() => setView('cart')}>
+                                    <IconCart />
+                                    {cartCount > 0 && (
+                                        <span className="absolute -top-2 -right-2 bg-red-500 text-white text-xs font-bold rounded-full h-5 w-5 flex items-center justify-center shadow-neon">
+                                            {cartCount}
+                                        </span>
+                                    )}
+                                </button>
+                                
+                                {user ? (
+                                    <div className="relative group cursor-pointer" onClick={() => setView('dashboard')}>
+                                        <div className="flex items-center space-x-2 bg-dark-200 py-1.5 px-3 rounded-full border border-gray-700 hover:border-neon-blue transition">
+                                            <div className="w-7 h-7 rounded-full bg-gradient-to-r from-neon-blue to-blue-600 flex items-center justify-center text-sm font-bold">
+                                                {user.name ? user.name.charAt(0).toUpperCase() : 'U'}
+                                            </div>
+                                            <span className="text-sm font-medium hidden lg:block">{user.name ? user.name.split(' ')[0] : 'Akun'}</span>
+                                        </div>
+                                    </div>
+                                ) : (
+                                    <button 
+                                        onClick={() => setView('login')}
+                                        className="bg-transparent border border-neon-blue text-neon-blue hover:bg-neon-blue hover:text-dark-300 px-5 py-1.5 rounded-full font-medium transition-all shadow-[0_0_10px_rgba(0,240,255,0.2)] hover:shadow-neon"
+                                    >
+                                        Masuk
+                                    </button>
+                                )}
+                            </div>
+
+                            {/* Mobile menu button */}
+                            <div className="md:hidden flex items-center space-x-4">
+                                <button className="text-gray-300 relative" onClick={() => setView('cart')}>
+                                    <IconCart />
+                                    {cartCount > 0 && <span className="absolute -top-2 -right-2 bg-red-500 text-white text-[10px] font-bold rounded-full h-4 w-4 flex items-center justify-center">{cartCount}</span>}
+                                </button>
+                                <button className="text-gray-300" onClick={() => setIsMobileMenuOpen(!isMobileMenuOpen)}>
+                                    {isMobileMenuOpen ? <IconX /> : <IconMenu />}
+                                </button>
+                            </div>
+                        </div>
+                    </div>
+
+                    {/* Mobile Menu */}
+                    {isMobileMenuOpen && (
+                        <div className="md:hidden bg-dark-200 border-t border-gray-800 p-4 space-y-4">
+                            <div className="relative w-full">
+                                <input type="text" className="w-full bg-dark-300 border border-gray-700 text-white rounded-full py-2 px-4 pl-10 focus:outline-none focus:border-neon-blue" placeholder="Cari produk..." />
+                                <div className="absolute left-3 top-2.5 text-gray-400"><IconSearch /></div>
+                            </div>
+                            <div className="grid grid-cols-2 gap-2 text-sm">
+                                <button className="flex items-center space-x-2 p-2 rounded-lg hover:bg-dark-100" onClick={() => {setView('home'); setIsMobileMenuOpen(false)}}><IconHeart /> <span>Wishlist</span></button>
+                                {user ? (
+                                    <button className="flex items-center space-x-2 p-2 rounded-lg hover:bg-dark-100" onClick={() => {setView('dashboard'); setIsMobileMenuOpen(false)}}><IconUser /> <span>Akun Saya</span></button>
+                                ) : (
+                                    <button className="w-full bg-neon-blue text-dark-300 py-2 rounded-full font-bold" onClick={() => {setView('login'); setIsMobileMenuOpen(false)}}>Login / Register</button>
+                                )}
+                            </div>
+                        </div>
+                    )}
+                </nav>
+            );
+        };
+
+        const ProductCard = ({ product, onAddToCart, onViewDetail }) => {
+            const discount = Math.round(((product.originalPrice - product.price) / product.originalPrice) * 100);
+            
+            return (
+                <div className="bg-dark-200 rounded-2xl overflow-hidden border border-gray-800 hover:border-neon-blue/50 transition-all duration-300 group hover:shadow-neon flex flex-col h-full cursor-pointer relative">
+                    {/* Badge Diskon */}
+                    {discount > 0 && (
+                        <div className="absolute top-3 left-3 bg-red-500 text-white text-xs font-bold px-2 py-1 rounded-md z-10">
+                            -{discount}%
+                        </div>
+                    )}
+                    <div className="relative h-48 overflow-hidden bg-gray-900" onClick={() => onViewDetail(product)}>
+                        <img src={product.image} alt={product.name} className="w-full h-full object-cover transform group-hover:scale-110 transition-transform duration-500" loading="lazy" />
+                        <div className="absolute inset-0 bg-black/20 group-hover:bg-transparent transition-all"></div>
+                    </div>
+                    <div className="p-4 flex flex-col flex-grow">
+                        <div className="text-xs text-neon-blue font-medium mb-1">{product.category}</div>
+                        <h3 className="font-semibold text-gray-200 leading-tight mb-2 line-clamp-2" onClick={() => onViewDetail(product)}>{product.name}</h3>
+                        
+                        <div className="mt-auto">
+                            <div className="flex items-center space-x-1 mb-1">
+                                <IconStar filled={true} />
+                                <span className="text-sm font-medium text-gray-300">{product.rating}</span>
+                                <span className="text-xs text-gray-500">({product.sold} terjual)</span>
+                            </div>
+                            <div className="font-bold text-lg text-white mb-1">{formatRupiah(product.price)}</div>
+                            {discount > 0 && <div className="text-xs text-gray-500 line-through mb-3">{formatRupiah(product.originalPrice)}</div>}
+                            
+                            <button 
+                                onClick={(e) => { e.stopPropagation(); onAddToCart(product); }}
+                                className="w-full mt-2 py-2 rounded-xl bg-dark-100 border border-gray-700 hover:bg-neon-blue hover:text-dark-300 hover:border-neon-blue transition-all font-medium flex items-center justify-center space-x-2 group-hover:shadow-[0_0_15px_rgba(0,240,255,0.3)]"
+                            >
+                                <IconCart />
+                                <span>Tambah</span>
+                            </button>
+                        </div>
+                    </div>
+                </div>
+            );
+        };
+
+        const Footer = () => (
+            <footer className="bg-dark-300 border-t border-gray-800 pt-16 pb-8 mt-20">
+                <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+                    <div className="grid grid-cols-1 md:grid-cols-4 gap-8 mb-12">
+                        <div className="col-span-1 md:col-span-1">
+                            <span className="font-black text-3xl tracking-tighter gradient-text block mb-4">REDLUX<span className="text-neon-blue">.ID</span></span>
+                            <p className="text-gray-400 text-sm leading-relaxed">
+                                Marketplace premium dengan pengalaman belanja futuristik. Temukan produk terbaik dengan harga bersaing.
+                            </p>
+                        </div>
+                        <div>
+                            <h4 className="text-white font-bold mb-4">Layanan Pelanggan</h4>
+                            <ul className="space-y-2 text-sm text-gray-400">
+                                <li className="hover:text-neon-blue cursor-pointer">Pusat Bantuan</li>
+                                <li className="hover:text-neon-blue cursor-pointer">Cara Pembelian</li>
+                                <li className="hover:text-neon-blue cursor-pointer">Pengiriman</li>
+                                <li className="hover:text-neon-blue cursor-pointer">Pengembalian Dana</li>
+                            </ul>
+                        </div>
+                        <div>
+                            <h4 className="text-white font-bold mb-4">Jelajahi Redlux</h4>
+                            <ul className="space-y-2 text-sm text-gray-400">
+                                <li className="hover:text-neon-blue cursor-pointer">Tentang Kami</li>
+                                <li className="hover:text-neon-blue cursor-pointer">Kebijakan Privasi</li>
+                                <li className="hover:text-neon-blue cursor-pointer">Syarat & Ketentuan</li>
+                                <li className="hover:text-neon-blue cursor-pointer">Karir</li>
+                            </ul>
+                        </div>
+                        <div>
+                            <h4 className="text-white font-bold mb-4">Berlangganan Promo</h4>
+                            <div className="flex">
+                                <input type="email" placeholder="Email anda..." className="bg-dark-200 border border-gray-700 px-4 py-2 rounded-l-lg w-full focus:outline-none focus:border-neon-blue text-sm" />
+                                <button className="bg-neon-blue text-dark-300 font-bold px-4 py-2 rounded-r-lg hover:bg-cyan-300 transition">Kirim</button>
+                            </div>
+                        </div>
+                    </div>
+                    <div className="border-t border-gray-800 pt-8 text-center text-sm text-gray-500">
+                        &copy; 2026 Redlux ID. All rights reserved.
+                    </div>
+                </div>
+            </footer>
+        );
+
+        // --- VIEWS ---
+
+        const HomeView = ({ onAddToCart, onViewDetail }) => {
+            return (
+                <div className="pt-20">
+                    {/* Hero Slider Area */}
+                    <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-6">
+                        <div className="relative rounded-3xl overflow-hidden bg-dark-200 border border-gray-800 aspect-[21/9] md:aspect-[21/7] flex items-center shadow-neon-strong">
+                            <img src="https://images.unsplash.com/photo-1607082348824-0a96f2a4b9da?auto=format&fit=crop&w=1200&q=80" alt="Banner" className="absolute inset-0 w-full h-full object-cover opacity-40 mix-blend-overlay" />
+                            <div className="absolute inset-0 bg-gradient-to-r from-black/90 via-black/60 to-transparent"></div>
+                            <div className="relative z-10 p-8 md:p-16 max-w-2xl">
+                                <div className="inline-block px-3 py-1 bg-neon-blue/20 border border-neon-blue/50 text-neon-blue text-xs font-bold rounded-full mb-4">CYBER SALE 2026</div>
+                                <h1 className="text-3xl md:text-5xl font-black text-white mb-4 leading-tight">Masa Depan Belanja <br/><span className="gradient-text">Ada di Genggamanmu</span></h1>
+                                <p className="text-gray-300 mb-8 md:text-lg">Diskon hingga 80% untuk produk elektronik & gaming pilihan. Gratis ongkir ke seluruh Indonesia.</p>
+                                <button className="bg-neon-blue text-dark-300 px-8 py-3 rounded-full font-bold hover:shadow-[0_0_20px_rgba(0,240,255,0.6)] transition-all transform hover:-translate-y-1">
+                                    Belanja Sekarang
+                                </button>
+                            </div>
+                        </div>
+                    </div>
+
+                    {/* Categories */}
+                    <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-8">
+                        <h2 className="text-xl font-bold mb-6 flex items-center"><span className="w-1 h-6 bg-neon-blue mr-3 rounded-full shadow-[0_0_10px_rgba(0,240,255,0.8)]"></span> Kategori Pilihan</h2>
+                        <div className="grid grid-cols-3 md:grid-cols-6 gap-4">
+                            {MOCK_CATEGORIES.map(cat => (
+                                <div key={cat.id} className="glass rounded-2xl p-4 flex flex-col items-center justify-center cursor-pointer hover:border-neon-blue hover:shadow-neon transition-all group">
+                                    <div className="text-3xl mb-2 transform group-hover:scale-110 transition-transform">{cat.icon}</div>
+                                    <span className="text-sm font-medium text-gray-300 group-hover:text-neon-blue">{cat.name}</span>
+                                </div>
+                            ))}
+                        </div>
+                    </div>
+
+                    {/* Flash Sale Section */}
+                    <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-8">
+                        <div className="flex justify-between items-end mb-6">
+                            <h2 className="text-2xl font-bold flex items-center">
+                                <span className="w-1 h-8 bg-red-500 mr-3 rounded-full shadow-[0_0_10px_rgba(239,68,68,0.8)]"></span> 
+                                Flash Sale <span className="ml-4 text-sm font-normal bg-red-500/20 text-red-400 px-3 py-1 rounded-full border border-red-500/30">Berakhir dalam 02:45:10</span>
+                            </h2>
+                            <button className="text-neon-blue text-sm font-medium hover:underline">Lihat Semua</button>
+                        </div>
+                        <div className="grid grid-cols-2 md:grid-cols-4 lg:grid-cols-4 gap-4 md:gap-6">
+                            {MOCK_PRODUCTS.slice(0, 4).map(product => (
+                                <ProductCard key={product.id} product={product} onAddToCart={onAddToCart} onViewDetail={onViewDetail} />
+                            ))}
+                        </div>
+                    </div>
+
+                    {/* Trending Products */}
+                    <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-8">
+                        <h2 className="text-xl font-bold mb-6 flex items-center"><span className="w-1 h-6 bg-purple-500 mr-3 rounded-full shadow-[0_0_10px_rgba(168,85,247,0.8)]"></span> Sedang Trending</h2>
+                        <div className="grid grid-cols-2 md:grid-cols-4 lg:grid-cols-4 gap-4 md:gap-6">
+                            {MOCK_PRODUCTS.slice(4, 8).map(product => (
+                                <ProductCard key={product.id} product={product} onAddToCart={onAddToCart} onViewDetail={onViewDetail} />
+                            ))}
+                        </div>
+                    </div>
+                </div>
+            );
+        };
+
+        const ProductDetailView = ({ product, onAddToCart, setView }) => {
+            if (!product) return null;
+            
+            return (
+                <div className="pt-24 max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 min-h-screen">
+                    <button onClick={() => setView('home')} className="mb-6 text-gray-400 hover:text-neon-blue flex items-center text-sm font-medium">
+                        &larr; Kembali ke Beranda
+                    </button>
+                    
+                    <div className="glass rounded-3xl p-6 md:p-10 border border-gray-800">
+                        <div className="grid grid-cols-1 md:grid-cols-2 gap-10">
+                            {/* Image Galery */}
+                            <div className="space-y-4">
+                                <div className="rounded-2xl overflow-hidden bg-dark-200 border border-gray-800 aspect-square relative">
+                                    <img src={product.image} alt={product.name} className="w-full h-full object-cover" />
+                                </div>
+                                <div className="grid grid-cols-4 gap-4">
+                                    {[1,2,3,4].map(i => (
+                                        <div key={i} className="rounded-xl overflow-hidden aspect-square border border-gray-800 cursor-pointer hover:border-neon-blue">
+                                            <img src={product.image} className="w-full h-full object-cover opacity-60 hover:opacity-100 transition" />
+                                        </div>
+                                    ))}
+                                </div>
+                            </div>
+
+                            {/* Info */}
+                            <div className="flex flex-col">
+                                <div className="text-sm text-neon-blue font-bold mb-2 uppercase tracking-wider">{product.category}</div>
+                                <h1 className="text-3xl md:text-4xl font-bold text-white mb-4">{product.name}</h1>
+                                
+                                <div className="flex items-center space-x-4 mb-6 pb-6 border-b border-gray-800">
+                                    <div className="flex items-center space-x-1 text-yellow-400">
+                                        <IconStar filled={true} /><IconStar filled={true} /><IconStar filled={true} /><IconStar filled={true} /><IconStar filled={false} />
+                                    </div>
+                                    <span className="text-sm text-gray-400">{product.rating} Rating</span>
+                                    <span className="text-sm text-gray-400">•</span>
+                                    <span className="text-sm text-gray-400">{product.sold} Terjual</span>
+                                </div>
+
+                                <div className="mb-6">
+                                    <div className="text-4xl font-black gradient-text mb-2">{formatRupiah(product.price)}</div>
+                                    {product.price < product.originalPrice && (
+                                        <div className="flex items-center space-x-3">
+                                            <span className="bg-red-500/20 text-red-500 border border-red-500/30 px-2 py-0.5 rounded text-xs font-bold">
+                                                -{Math.round(((product.originalPrice - product.price) / product.originalPrice) * 100)}%
+                                            </span>
+                                            <span className="text-gray-500 line-through">{formatRupiah(product.originalPrice)}</span>
+                                        </div>
+                                    )}
+                                </div>
+
+                                <div className="mb-8">
+                                    <h3 className="text-lg font-bold mb-2">Deskripsi Produk</h3>
+                                    <p className="text-gray-400 text-sm leading-relaxed">
+                                        Produk premium {product.name} dirancang dengan teknologi terbaru untuk memberikan pengalaman maksimal. Cocok untuk penggunaan sehari-hari dengan ketahanan ekstra dan desain yang elegan. Garansi resmi 1 tahun.
+                                    </p>
+                                </div>
+
+                                <div className="mt-auto pt-6 border-t border-gray-800 flex space-x-4">
+                                    <button 
+                                        onClick={() => onAddToCart(product)}
+                                        className="flex-1 bg-neon-blue text-dark-300 py-4 rounded-xl font-bold text-lg hover:bg-cyan-300 hover:shadow-neon transition-all flex justify-center items-center space-x-2"
+                                    >
+                                        <IconCart /> <span>Tambah ke Keranjang</span>
+                                    </button>
+                                    <button className="p-4 rounded-xl border border-gray-700 bg-dark-200 hover:border-neon-blue hover:text-neon-blue transition-all">
+                                        <IconHeart />
+                                    </button>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            );
+        };
+
+        const CartView = ({ cartItems, setCartItems, setView }) => {
+            const updateQuantity = (id, change) => {
+                setCartItems(prev => prev.map(item => {
+                    if (item.id === id) {
+                        const newQty = Math.max(1, item.quantity + change);
+                        return { ...item, quantity: newQty };
+                    }
+                    return item;
+                }));
+            };
+
+            const removeItem = (id) => {
+                setCartItems(prev => prev.filter(item => item.id !== id));
+            };
+
+            const total = cartItems.reduce((sum, item) => sum + (item.price * item.quantity), 0);
+
+            return (
+                <div className="pt-24 max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 min-h-screen">
+                    <h1 className="text-3xl font-bold mb-8 flex items-center">
+                        <IconCart /> <span className="ml-3">Keranjang Belanja</span>
+                    </h1>
+
+                    {cartItems.length === 0 ? (
+                        <div className="glass rounded-3xl p-12 text-center border border-gray-800">
+                            <div className="text-6xl mb-4">🛒</div>
+                            <h2 className="text-xl font-bold mb-2">Keranjang Anda Kosong</h2>
+                            <p className="text-gray-400 mb-6">Yuk, temukan produk impianmu sekarang!</p>
+                            <button onClick={() => setView('home')} className="bg-neon-blue text-dark-300 px-6 py-2 rounded-full font-bold hover:shadow-neon">Mulai Belanja</button>
+                        </div>
+                    ) : (
+                        <div className="grid grid-cols-1 lg:grid-cols-3 gap-8">
+                            <div className="lg:col-span-2 space-y-4">
+                                {cartItems.map(item => (
+                                    <div key={item.id} className="glass rounded-2xl p-4 border border-gray-800 flex gap-4 items-center">
+                                        <img src={item.image} alt={item.name} className="w-24 h-24 object-cover rounded-xl border border-gray-700" />
+                                        <div className="flex-1">
+                                            <h3 className="font-bold text-gray-200 line-clamp-1">{item.name}</h3>
+                                            <div className="text-neon-blue font-bold mt-1">{formatRupiah(item.price)}</div>
+                                        </div>
+                                        <div className="flex items-center space-x-3 bg-dark-200 rounded-lg p-1 border border-gray-700">
+                                            <button onClick={() => updateQuantity(item.id, -1)} className="w-8 h-8 flex items-center justify-center hover:bg-dark-100 rounded text-gray-400 hover:text-white">-</button>
+                                            <span className="font-medium w-4 text-center">{item.quantity}</span>
+                                            <button onClick={() => updateQuantity(item.id, 1)} className="w-8 h-8 flex items-center justify-center hover:bg-dark-100 rounded text-gray-400 hover:text-white">+</button>
+                                        </div>
+                                        <button onClick={() => removeItem(item.id)} className="p-2 text-gray-500 hover:text-red-500 transition">
+                                            <IconTrash />
+                                        </button>
+                                    </div>
+                                ))}
+                            </div>
+                            
+                            <div className="lg:col-span-1">
+                                <div className="glass rounded-2xl p-6 border border-gray-800 sticky top-24">
+                                    <h3 className="font-bold text-lg mb-4">Ringkasan Belanja</h3>
+                                    <div className="space-y-3 text-sm border-b border-gray-800 pb-4 mb-4">
+                                        <div className="flex justify-between text-gray-400">
+                                            <span>Total Harga ({cartItems.length} barang)</span>
+                                            <span>{formatRupiah(total)}</span>
+                                        </div>
+                                        <div className="flex justify-between text-gray-400">
+                                            <span>Diskon</span>
+                                            <span className="text-green-400">-Rp 0</span>
+                                        </div>
+                                    </div>
+                                    <div className="flex justify-between font-bold text-lg mb-6">
+                                        <span>Total Belanja</span>
+                                        <span className="gradient-text">{formatRupiah(total)}</span>
+                                    </div>
+                                    <button 
+                                        onClick={() => setView('checkout')}
+                                        className="w-full bg-neon-blue text-dark-300 py-3 rounded-xl font-bold hover:shadow-neon transition-all"
+                                    >
+                                        Beli Sekarang
+                                    </button>
+                                </div>
+                            </div>
+                        </div>
+                    )}
+                </div>
+            );
+        };
+
+        const CheckoutView = ({ cartItems, setView, setCartItems, user }) => {
+            const total = cartItems.reduce((sum, item) => sum + (item.price * item.quantity), 0);
+            const [isProcessing, setIsProcessing] = useState(false);
+
+            const handleCheckout = (e) => {
+                e.preventDefault();
+                setIsProcessing(true);
+                setTimeout(() => {
+                    alert("Pembayaran Berhasil! Pesanan Anda sedang diproses.");
+                    setCartItems([]);
+                    // Jika user sudah masuk, langsung ke dashboard, jika tidak kembali ke home demi keamanan data.
+                    if (user) {
+                        setView('dashboard');
+                    } else {
+                        setView('home');
+                    }
+                }, 2000);
+            };
+
+            return (
+                <div className="pt-24 max-w-5xl mx-auto px-4 sm:px-6 lg:px-8 min-h-screen">
+                    <h1 className="text-2xl font-bold mb-8">Checkout</h1>
+                    
+                    <form onSubmit={handleCheckout} className="grid grid-cols-1 lg:grid-cols-3 gap-8">
+                        <div className="lg:col-span-2 space-y-6">
+                            {/* Alamat */}
+                            <div className="glass rounded-2xl p-6 border border-gray-800">
+                                <h3 className="font-bold mb-4 border-b border-gray-800 pb-2">Alamat Pengiriman</h3>
+                                <div className="space-y-4">
+                                    <input required type="text" placeholder="Nama Penerima" className="w-full bg-dark-200 border border-gray-700 p-3 rounded-lg focus:outline-none focus:border-neon-blue" />
+                                    <input required type="tel" placeholder="Nomor HP" className="w-full bg-dark-200 border border-gray-700 p-3 rounded-lg focus:outline-none focus:border-neon-blue" />
+                                    <textarea required placeholder="Alamat Lengkap (Jln, RT/RW, Kec, Kota)" className="w-full bg-dark-200 border border-gray-700 p-3 rounded-lg focus:outline-none focus:border-neon-blue h-24"></textarea>
+                                </div>
+                            </div>
+
+                            {/* Pembayaran */}
+                            <div className="glass rounded-2xl p-6 border border-gray-800">
+                                <h3 className="font-bold mb-4 border-b border-gray-800 pb-2">Metode Pembayaran</h3>
+                                <div className="grid grid-cols-2 gap-4">
+                                    {['Transfer Bank', 'QRIS / E-Wallet', 'Kartu Kredit', 'COD (Bayar di Tempat)'].map((method, idx) => (
+                                        <label key={idx} className="flex items-center space-x-3 bg-dark-200 p-4 rounded-lg border border-gray-700 cursor-pointer hover:border-neon-blue transition">
+                                            <input type="radio" name="payment" required className="accent-neon-blue w-4 h-4" />
+                                            <span className="text-sm font-medium">{method}</span>
+                                        </label>
+                                    ))}
+                                </div>
+                            </div>
+                        </div>
+
+                        <div className="lg:col-span-1">
+                            <div className="glass rounded-2xl p-6 border border-gray-800 sticky top-24">
+                                <h3 className="font-bold text-lg mb-4">Ringkasan</h3>
+                                <div className="space-y-4 mb-6 max-h-40 overflow-y-auto hide-scrollbar">
+                                    {cartItems.map(item => (
+                                        <div key={item.id} className="flex gap-3 text-sm">
+                                            <img src={item.image} className="w-12 h-12 rounded object-cover" />
+                                            <div>
+                                                <div className="line-clamp-1 text-gray-300">{item.name}</div>
+                                                <div className="text-xs text-gray-500">{item.quantity}x {formatRupiah(item.price)}</div>
+                                            </div>
+                                        </div>
+                                    ))}
+                                </div>
+                                <div className="border-t border-gray-800 pt-4 space-y-2 mb-6">
+                                    <div className="flex justify-between text-sm"><span className="text-gray-400">Total Harga</span><span>{formatRupiah(total)}</span></div>
+                                    <div className="flex justify-between text-sm"><span className="text-gray-400">Ongkos Kirim</span><span>{formatRupiah(15000)}</span></div>
+                                    <div className="flex justify-between font-bold text-lg pt-2 border-t border-gray-800 mt-2">
+                                        <span>Total Tagihan</span>
+                                        <span className="text-neon-blue">{formatRupiah(total + 15000)}</span>
+                                    </div>
+                                </div>
+                                <button 
+                                    type="submit" 
+                                    disabled={isProcessing}
+                                    className={`w-full py-3 rounded-xl font-bold transition-all ${isProcessing ? 'bg-gray-600 text-gray-300 cursor-not-allowed' : 'bg-neon-blue text-dark-300 hover:shadow-neon'}`}
+                                >
+                                    {isProcessing ? 'Memproses...' : 'Bayar Sekarang'}
+                                </button>
+                            </div>
+                        </div>
+                    </form>
+                </div>
+            );
+        };
+
+        const AuthView = ({ setView, onLogin }) => {
+            const [isRegister, setIsRegister] = useState(false);
+            const [email, setEmail] = useState('');
+            const [password, setPassword] = useState('');
+
+            const handleSubmit = (e) => {
+                e.preventDefault();
+                // Simulate authentication
+                if (email && password) {
+                    onLogin({ name: email.split('@')[0], email, role: 'user' });
+                }
+            };
+
+            return (
+                <div className="min-h-screen flex items-center justify-center p-4 relative overflow-hidden bg-dark-300 pt-16">
+                    {/* Background effects */}
+                    <div className="absolute top-1/4 left-1/4 w-96 h-96 bg-neon-blue/10 rounded-full blur-3xl"></div>
+                    <div className="absolute bottom-1/4 right-1/4 w-96 h-96 bg-purple-500/10 rounded-full blur-3xl"></div>
+
+                    <div className="glass rounded-3xl overflow-hidden border border-gray-800 shadow-2xl flex flex-col md:flex-row w-full max-w-4xl relative z-10">
+                        {/* Image Side */}
+                        <div className="md:w-1/2 p-10 bg-gradient-to-br from-dark-200 to-dark-100 flex flex-col justify-center relative hidden md:flex border-r border-gray-800">
+                            <div className="mb-8">
+                                <span className="font-black text-4xl tracking-tighter gradient-text">REDLUX<span className="text-neon-blue">.ID</span></span>
+                            </div>
+                            <h2 className="text-3xl font-bold mb-4 text-white">Selamat Datang di<br/>Ekosistem Belanja Masa Depan</h2>
+                            <p className="text-gray-400 text-sm leading-relaxed">
+                                Nikmati pengalaman berbelanja dengan teknologi antarmuka canggih, transaksi super cepat, dan jaminan keamanan enkripsi tingkat tinggi.
+                            </p>
+                        </div>
+
+                        {/* Form Side */}
+                        <div className="md:w-1/2 p-8 md:p-12 bg-dark-200/50 backdrop-blur-md">
+                            <div className="flex justify-between items-center mb-8">
+                                <h3 className="text-2xl font-bold">{isRegister ? 'Buat Akun' : 'Masuk'}</h3>
+                                <button onClick={() => setView('home')} className="text-gray-500 hover:text-white"><IconX /></button>
+                            </div>
+
+                            <form onSubmit={handleSubmit} className="space-y-5">
+                                {isRegister && (
+                                    <div>
+                                        <label className="block text-xs text-gray-400 mb-1 uppercase tracking-wider">Nama Lengkap</label>
+                                        <input required type="text" className="w-full bg-dark-300 border border-gray-700 text-white rounded-xl py-3 px-4 focus:outline-none focus:border-neon-blue focus:ring-1 focus:ring-neon-blue transition-all" placeholder="John Doe" />
+                                    </div>
+                                )}
+                                <div>
+                                    <label className="block text-xs text-gray-400 mb-1 uppercase tracking-wider">Email</label>
+                                    <input 
+                                        required 
+                                        type="email" 
+                                        value={email}
+                                        onChange={(e)=>setEmail(e.target.value)}
+                                        className="w-full bg-dark-300 border border-gray-700 text-white rounded-xl py-3 px-4 focus:outline-none focus:border-neon-blue focus:ring-1 focus:ring-neon-blue transition-all" 
+                                        placeholder="user@redlux.id" 
+                                    />
+                                </div>
+                                <div>
+                                    <div className="flex justify-between items-center mb-1">
+                                        <label className="block text-xs text-gray-400 uppercase tracking-wider">Password</label>
+                                        {!isRegister && <a href="#" className="text-xs text-neon-blue hover:underline">Lupa Password?</a>}
+                                    </div>
+                                    <input 
+                                        required 
+                                        type="password" 
+                                        value={password}
+                                        onChange={(e)=>setPassword(e.target.value)}
+                                        className="w-full bg-dark-300 border border-gray-700 text-white rounded-xl py-3 px-4 focus:outline-none focus:border-neon-blue focus:ring-1 focus:ring-neon-blue transition-all" 
+                                        placeholder="••••••••" 
+                                    />
+                                </div>
+
+                                <button type="submit" className="w-full bg-neon-blue text-dark-300 py-3 rounded-xl font-bold hover:shadow-[0_0_15px_rgba(0,240,255,0.4)] transition-all mt-4">
+                                    {isRegister ? 'Daftar Sekarang' : 'Masuk'}
+                                </button>
+                                
+                                <div className="relative flex items-center py-4">
+                                    <div className="flex-grow border-t border-gray-700"></div>
+                                    <span className="flex-shrink-0 mx-4 text-xs text-gray-500 uppercase">Atau</span>
+                                    <div className="flex-grow border-t border-gray-700"></div>
+                                </div>
+
+                                <button type="button" className="w-full bg-dark-100 border border-gray-700 text-white py-3 rounded-xl font-medium hover:bg-dark-300 transition-all flex items-center justify-center space-x-2">
+                                    <svg viewBox="0 0 24 24" width="20" height="20" xmlns="http://www.w3.org/2000/svg"><path d="M22.56 12.25c0-.78-.07-1.53-.2-2.25H12v4.26h5.92c-.26 1.37-1.04 2.53-2.21 3.31v2.77h3.57c2.08-1.92 3.28-4.74 3.28-8.09z" fill="#4285F4"/><path d="M12 23c2.97 0 5.46-.98 7.28-2.66l-3.57-2.77c-.98.66-2.23 1.06-3.71 1.06-2.86 0-5.29-1.93-6.16-4.53H2.18v2.84C3.99 20.53 7.7 23 12 23z" fill="#34A853"/><path d="M5.84 14.09c-.22-.66-.35-1.36-.35-2.09s.13-1.43.35-2.09V7.07H2.18C1.43 8.55 1 10.22 1 12s.43 3.45 1.18 4.93l2.85-2.22.81-.62z" fill="#FBBC05"/><path d="M12 5.38c1.62 0 3.06.56 4.21 1.64l3.15-3.15C17.45 2.09 14.97 1 12 1 7.7 1 3.99 3.47 2.18 7.07l3.66 2.84c.87-2.6 3.3-4.53 6.16-4.53z" fill="#EA4335"/></svg>
+                                    <span>Lanjutkan dengan Google</span>
+                                </button>
+                            </form>
+
+                            <p className="mt-8 text-center text-sm text-gray-400">
+                                {isRegister ? 'Sudah punya akun?' : 'Belum punya akun?'} 
+                                <button onClick={() => setIsRegister(!isRegister)} className="ml-1 text-neon-blue font-bold hover:underline">
+                                    {isRegister ? 'Masuk' : 'Daftar Sekarang'}
+                                </button>
+                            </p>
+                        </div>
+                    </div>
+                </div>
+            );
+        };
+
+        const DashboardView = ({ user, setView, onLogout }) => {
+            const [activeTab, setActiveTab] = useState('pesanan');
+
+            // Proteksi jika data user belum siap / null
+            if (!user) {
+                return (
+                    <div className="pt-24 max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 min-h-screen flex items-center justify-center">
+                        <div className="glass rounded-3xl p-8 border border-gray-800 text-center max-w-md">
+                            <h3 className="text-xl font-bold mb-3">Akses Ditolak</h3>
+                            <p className="text-gray-400 mb-6">Anda perlu masuk atau mendaftar terlebih dahulu untuk mengakses halaman dashboard ini.</p>
+                            <button onClick={() => setView('login')} className="w-full bg-neon-blue text-dark-300 py-3 rounded-xl font-bold hover:shadow-neon transition-all">
+                                Masuk Sekarang
+                            </button>
+                        </div>
+                    </div>
+                );
+            }
+
+            const safeName = user.name || 'Pengguna Redlux';
+            const safeEmail = user.email || 'user@redlux.id';
+
+            return (
+                <div className="pt-24 max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 min-h-screen">
+                    <div className="grid grid-cols-1 md:grid-cols-4 gap-8">
+                        {/* Sidebar */}
+                        <div className="col-span-1 glass rounded-2xl p-6 border border-gray-800 h-fit">
+                            <div className="flex flex-col items-center mb-8 border-b border-gray-800 pb-6">
+                                <div className="w-20 h-20 rounded-full bg-gradient-to-r from-neon-blue to-purple-600 flex items-center justify-center text-3xl font-bold mb-4 border-2 border-dark-200 outline outline-2 outline-neon-blue/50">
+                                    {safeName.charAt(0).toUpperCase()}
+                                </div>
+                                <h2 className="text-xl font-bold">{safeName}</h2>
+                                <span className="text-sm text-gray-400">{safeEmail}</span>
+                                <div className="mt-3 bg-dark-100 text-neon-blue text-xs font-bold px-3 py-1 rounded-full border border-neon-blue/30">Member Premium</div>
+                            </div>
+                            
+                            <nav className="space-y-2">
+                                <button onClick={() => setActiveTab('pesanan')} className={`w-full text-left px-4 py-3 rounded-xl transition ${activeTab==='pesanan' ? 'bg-neon-blue/10 text-neon-blue border border-neon-blue/30' : 'text-gray-400 hover:bg-dark-200'}`}>Riwayat Pesanan</button>
+                                <button onClick={() => setActiveTab('wishlist')} className={`w-full text-left px-4 py-3 rounded-xl transition ${activeTab==='wishlist' ? 'bg-neon-blue/10 text-neon-blue border border-neon-blue/30' : 'text-gray-400 hover:bg-dark-200'}`}>Wishlist</button>
+                                <button onClick={() => setActiveTab('pengaturan')} className={`w-full text-left px-4 py-3 rounded-xl transition ${activeTab==='pengaturan' ? 'bg-neon-blue/10 text-neon-blue border border-neon-blue/30' : 'text-gray-400 hover:bg-dark-200'}`}>Pengaturan Akun</button>
+                                
+                                {/* Seller/Admin Simulation */}
+                                <div className="pt-4 mt-4 border-t border-gray-800">
+                                    <span className="text-xs text-gray-500 uppercase tracking-wider mb-2 block px-4">Menu Seller / Admin</span>
+                                    <button onClick={() => setActiveTab('seller')} className={`w-full text-left px-4 py-2 text-sm rounded-lg transition ${activeTab==='seller' ? 'bg-purple-500/10 text-purple-400' : 'text-gray-400 hover:bg-dark-200'}`}>Dashboard Seller</button>
+                                </div>
+
+                                <button onClick={onLogout} className="w-full text-left px-4 py-3 rounded-xl text-red-400 hover:bg-red-500/10 transition mt-4">Logout</button>
+                            </nav>
+                        </div>
+
+                        {/* Content Area */}
+                        <div className="col-span-1 md:col-span-3">
+                            <div className="glass rounded-2xl p-8 border border-gray-800 min-h-[500px]">
+                                {activeTab === 'pesanan' && (
+                                    <div>
+                                        <h3 className="text-2xl font-bold mb-6">Riwayat Pesanan</h3>
+                                        {/* Mock Order */}
+                                        <div className="bg-dark-200 border border-gray-700 rounded-xl p-4 mb-4">
+                                            <div className="flex justify-between border-b border-gray-800 pb-3 mb-3">
+                                                <div className="text-sm text-gray-400">12 Mei 2026 • <span className="text-neon-blue">INV/20260512/001</span></div>
+                                                <div className="bg-green-500/20 text-green-400 text-xs px-2 py-1 rounded font-bold">Selesai</div>
+                                            </div>
+                                            <div className="flex gap-4">
+                                                <img src={MOCK_PRODUCTS[0].image} className="w-16 h-16 rounded object-cover" />
+                                                <div>
+                                                    <div className="font-bold">{MOCK_PRODUCTS[0].name}</div>
+                                                    <div className="text-sm text-gray-400">1 x {formatRupiah(MOCK_PRODUCTS[0].price)}</div>
+                                                </div>
+                                            </div>
+                                            <div className="flex justify-between items-center mt-4 pt-3 border-t border-gray-800">
+                                                <div>Total Belanja: <span className="font-bold text-neon-blue">{formatRupiah(MOCK_PRODUCTS[0].price + 15000)}</span></div>
+                                                <button className="bg-dark-100 border border-gray-600 text-white px-4 py-2 rounded-lg text-sm hover:border-neon-blue transition">Beli Lagi</button>
+                                            </div>
+                                        </div>
+                                    </div>
+                                )}
+                                
+                                {activeTab === 'seller' && (
+                                    <div>
+                                        <div className="flex justify-between items-center mb-6">
+                                            <h3 className="text-2xl font-bold">Seller Center (Simulasi)</h3>
+                                            <button className="bg-neon-blue text-dark-300 px-4 py-2 rounded-lg font-bold text-sm">+ Tambah Produk</button>
+                                        </div>
+                                        <div className="grid grid-cols-3 gap-4 mb-8">
+                                            <div className="bg-dark-200 p-4 rounded-xl border border-gray-700"><div className="text-gray-400 text-sm">Total Penjualan</div><div className="text-2xl font-bold mt-1 text-neon-blue">Rp 45.2M</div></div>
+                                            <div className="bg-dark-200 p-4 rounded-xl border border-gray-700"><div className="text-gray-400 text-sm">Pesanan Baru</div><div className="text-2xl font-bold mt-1 text-yellow-400">12</div></div>
+                                            <div className="bg-dark-200 p-4 rounded-xl border border-gray-700"><div className="text-gray-400 text-sm">Produk Aktif</div><div className="text-2xl font-bold mt-1 text-white">48</div></div>
+                                        </div>
+                                        <div className="text-center text-gray-500 py-10 bg-dark-200/50 rounded-xl border border-gray-800 dashed">
+                                            Tampilan tabel manajemen produk akan muncul di sini.
+                                        </div>
+                                    </div>
+                                )}
+
+                                {(activeTab === 'pengaturan' || activeTab === 'wishlist') && (
+                                    <div className="flex flex-col items-center justify-center h-64 text-gray-500">
+                                        <IconSearch />
+                                        <p className="mt-4">Fitur {activeTab} sedang dalam pengembangan UI.</p>
+                                    </div>
+                                )}
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            );
+        };
+
+        // --- MAIN APP COMPONENT ---
+        const App = () => {
+            const [view, setView] = useState('home'); // home, product, cart, checkout, login, dashboard
+            const [selectedProduct, setSelectedProduct] = useState(null);
+            const [cart, setCart] = useState([]);
+            const [user, setUser] = useState(null); // null means not logged in
+
+            const handleAddToCart = (product) => {
+                setCart(prev => {
+                    const existing = prev.find(item => item.id === product.id);
+                    if (existing) {
+                        return prev.map(item => item.id === product.id ? { ...item, quantity: item.quantity + 1 } : item);
+                    }
+                    return [...prev, { ...product, quantity: 1 }];
+                });
+                // Simple toast simulation
+                const toast = document.createElement('div');
+                toast.className = 'fixed bottom-4 right-4 bg-neon-blue text-dark-300 px-6 py-3 rounded-lg font-bold shadow-neon z-50 animate-bounce';
+                toast.innerText = 'Ditambahkan ke keranjang!';
+                document.body.appendChild(toast);
+                setTimeout(() => toast.remove(), 2000);
+            };
+
+            const handleViewDetail = (product) => {
+                setSelectedProduct(product);
+                setView('product');
+                window.scrollTo(0,0);
+            };
+
+            const handleLogin = (userData) => {
+                setUser(userData);
+                setView('home');
+                window.scrollTo(0,0);
+            };
+
+            const handleLogout = () => {
+                setUser(null);
+                setView('home');
+            };
+
+            return (
+                <div className="min-h-screen flex flex-col selection:bg-neon-blue selection:text-dark-300">
+                    {view !== 'login' && (
+                        <Navbar 
+                            cartCount={cart.reduce((sum, item) => sum + item.quantity, 0)} 
+                            setView={setView} 
+                            user={user}
+                            onLogout={handleLogout}
+                        />
+                    )}
+
+                    <main className="flex-grow relative">
+                        {/* Global Background Element */}
+                        <div className="fixed top-0 left-0 w-full h-full overflow-hidden -z-10 pointer-events-none">
+                            <div className="absolute top-[-10%] left-[-10%] w-[40%] h-[40%] bg-blue-900/20 rounded-full blur-[120px]"></div>
+                            <div className="absolute bottom-[-10%] right-[-10%] w-[40%] h-[40%] bg-purple-900/20 rounded-full blur-[120px]"></div>
+                        </div>
+
+                        {view === 'home' && <HomeView onAddToCart={handleAddToCart} onViewDetail={handleViewDetail} />}
+                        {view === 'product' && <ProductDetailView product={selectedProduct} onAddToCart={handleAddToCart} setView={setView} />}
+                        {view === 'cart' && <CartView cartItems={cart} setCartItems={setCart} setView={setView} />}
+                        {view === 'checkout' && <CheckoutView cartItems={cart} setView={setView} setCartItems={setCart} user={user} />}
+                        {view === 'login' && <AuthView setView={setView} onLogin={handleLogin} />}
+                        {view === 'dashboard' && <DashboardView user={user} setView={setView} onLogout={handleLogout} />}
+                    </main>
+
+                    {view !== 'login' && <Footer />}
+                </div>
+            );
+        };
+
+        const root = ReactDOM.createRoot(document.getElementById('root'));
+        root.render(<App />);
+    </script>
+</body>
+</html>
